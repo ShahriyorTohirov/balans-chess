@@ -3,71 +3,93 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Balans Chess PRO</title>
+  <title>Balans Chess</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: #0c1017;
-      --panel: #151b26;
-      --panel-2: #1e2636;
-      --text: #f3f6fb;
-      --muted: #9aa7bd;
-      --accent: #f59e0b;
+      --bg: #0a0e16;
+      --card: #121926;
+      --card-2: #1a2436;
+      --line: rgba(255, 255, 255, 0.09);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --gold: #f59e0b;
+      --gold-2: #fbbf24;
       --blue: #2563eb;
-      --danger: #ef4444;
-      --light: #f0d9b5;
-      --dark: #b58863;
-      --ring: rgba(245, 158, 11, 0.65);
+      --green: #10b981;
+      --red: #ef4444;
+      --sq-light: #efe2c8;
+      --sq-dark: #b3845a;
     }
-    body[data-theme="slate"] { --light: #dce3ec; --dark: #64748b; }
-    body[data-theme="gold"]  { --light: #f7e7b4; --dark: #9a6b26; }
+
+    body[data-theme="slate"] {
+      --sq-light: #e2e8f0;
+      --sq-dark: #475569;
+    }
+    body[data-theme="emerald"] {
+      --sq-light: #e8f5e9;
+      --sq-dark: #2e7d32;
+    }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
     html, body {
       margin: 0;
       padding: 0;
-      background: var(--bg);
+      min-height: 100dvh;
+      background: radial-gradient(circle at top, #152036 0%, var(--bg) 58%);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      min-height: 100dvh;
     }
-    .wrap {
-      width: 100%;
+
+    .app {
       max-width: 520px;
       margin: 0 auto;
-      padding: 12px;
+      padding: calc(env(safe-area-inset-top, 0px) + 56px) 12px 20px;
       display: flex;
       flex-direction: column;
       gap: 10px;
     }
+
     .card {
-      background: var(--panel);
-      border: 1px solid rgba(255,255,255,0.09);
-      border-radius: 14px;
+      background: rgba(18, 25, 38, 0.92);
+      border: 1px solid var(--line);
+      border-radius: 16px;
       padding: 10px 12px;
+      backdrop-filter: blur(10px);
     }
-    .top {
+
+    .header {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
       flex-wrap: wrap;
     }
-    .title { font-weight: 800; font-size: 16px; display: flex; align-items: center; gap: 8px; }
-    .pill {
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 16px;
+    }
+
+    .chip {
       font-size: 11px;
       font-weight: 700;
-      color: var(--accent);
-      background: rgba(245,158,11,0.16);
-      padding: 3px 8px;
+      padding: 3px 9px;
       border-radius: 999px;
+      background: rgba(245, 158, 11, 0.16);
+      color: var(--gold-2);
+      border: 1px solid rgba(245, 158, 11, 0.35);
     }
-    .themes { display: flex; gap: 6px; }
-    .grid-menu {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
+
+    .themes {
+      display: flex;
+      gap: 6px;
     }
+
     button {
       border: 0;
       border-radius: 12px;
@@ -75,15 +97,34 @@
       font-size: 13px;
       font-weight: 700;
       color: var(--text);
-      background: var(--panel-2);
+      background: var(--card-2);
       cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.15s ease;
     }
-    button:active { transform: scale(0.98); }
-    .btn-primary { background: linear-gradient(135deg, #d97706, #f59e0b); color: #111; }
+    button:active { transform: scale(0.97); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-sm { padding: 6px 9px; font-size: 11px; border-radius: 9px; }
+    .btn-gold {
+      background: linear-gradient(135deg, #d97706, #fbbf24);
+      color: #0b0f17;
+    }
     .btn-blue { background: var(--blue); color: #fff; }
-    .btn-ghost { background: var(--panel-2); border: 1px solid rgba(255,255,255,0.1); }
-    .btn-danger { background: rgba(239,68,68,0.18); color: #fca5a5; border: 1px solid rgba(239,68,68,0.35); }
-    .btn-sm { padding: 6px 9px; font-size: 12px; border-radius: 9px; }
+    .btn-ghost {
+      background: var(--card-2);
+      border: 1px solid var(--line);
+    }
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    .menu {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
 
     .player {
       display: flex;
@@ -91,97 +132,114 @@
       justify-content: space-between;
       gap: 10px;
     }
-    .pname { font-weight: 700; font-size: 14px; }
-    .pmeta { font-size: 12px; color: var(--muted); }
+    .pname { font-weight: 800; font-size: 14px; }
+    .psub { font-size: 12px; color: var(--muted); margin-top: 2px; }
     .clock {
       font-variant-numeric: tabular-nums;
       font-weight: 800;
       font-size: 15px;
-      padding: 6px 10px;
-      border-radius: 10px;
-      background: #0b0f16;
-      border: 1px solid rgba(255,255,255,0.1);
+      padding: 7px 11px;
+      border-radius: 11px;
+      background: #090d14;
+      border: 1px solid var(--line);
+      min-width: 72px;
+      text-align: center;
     }
-    .clock.active { border-color: var(--accent); color: var(--accent); }
+    .clock.turn {
+      border-color: var(--gold);
+      color: var(--gold-2);
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.18);
+    }
 
-    .board-box {
-      width: 100%;
-      aspect-ratio: 1 / 1;
+    .board-wrap {
       padding: 8px;
-      background: var(--panel);
-      border: 1px solid rgba(255,255,255,0.12);
-      border-radius: 16px;
+      border-radius: 20px;
+      background: linear-gradient(180deg, #1b2538 0%, #0f1622 100%);
+      border: 1px solid var(--line);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
     }
+
     .board {
       width: 100%;
-      height: 100%;
+      aspect-ratio: 1 / 1;
       display: grid;
       grid-template-columns: repeat(8, 1fr);
       grid-template-rows: repeat(8, 1fr);
-      border-radius: 10px;
+      border-radius: 12px;
       overflow: hidden;
     }
+
     .sq {
+      position: relative;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: clamp(24px, 7vw, 42px);
+      font-size: clamp(24px, 7.2vw, 44px);
+      line-height: 1;
       user-select: none;
       cursor: pointer;
-      position: relative;
     }
-    .sq.light { background: var(--light); color: #161616; }
-    .sq.dark  { background: var(--dark);  color: #111111; }
+    .sq.light { background: var(--sq-light); color: #141414; }
+    .sq.dark  { background: var(--sq-dark);  color: #111111; }
     .sq.sel   { box-shadow: inset 0 0 0 3px #38bdf8; }
-    .sq.last  { box-shadow: inset 0 0 0 3px var(--ring); }
-    .sq.legal::after {
+    .sq.last  { box-shadow: inset 0 0 0 3px rgba(245, 158, 11, 0.85); }
+    .sq.check { background: rgba(239, 68, 68, 0.72) !important; }
+    .sq.move::after {
       content: "";
       width: 28%;
       height: 28%;
       border-radius: 50%;
-      background: rgba(16, 185, 129, 0.78);
+      background: rgba(16, 185, 129, 0.85);
     }
-    .sq.legal.cap::after {
-      width: 86%;
-      height: 86%;
+    .sq.move.cap::after {
+      width: 84%;
+      height: 84%;
       background: transparent;
-      border: 4px solid rgba(239, 68, 68, 0.85);
+      border: 4px solid rgba(239, 68, 68, 0.9);
     }
 
-    .status {
+    .footer-bar {
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
       gap: 8px;
       font-size: 12px;
       color: var(--muted);
     }
+    .dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 6px;
+      background: var(--green);
+    }
+    .dot.warn { background: var(--gold); }
+    .dot.err  { background: var(--red); }
 
-    .backdrop {
+    .modal-bg {
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.75);
+      background: rgba(0, 0, 0, 0.72);
       display: none;
       align-items: center;
       justify-content: center;
       padding: 16px;
-      z-index: 99;
+      z-index: 100;
     }
-    .backdrop.open { display: flex; }
+    .modal-bg.open { display: flex; }
     .modal {
       width: 100%;
       max-width: 400px;
-      background: var(--panel);
-      border: 1px solid rgba(255,255,255,0.16);
-      border-radius: 18px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 20px;
       padding: 18px;
       display: flex;
       flex-direction: column;
       gap: 12px;
-      animation: pop .24s ease-out;
     }
-    @keyframes pop { from { transform: scale(.88); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-    .vs-row {
+    .vs-grid {
       display: grid;
       grid-template-columns: 1fr auto 1fr;
       gap: 8px;
@@ -189,36 +247,39 @@
       text-align: center;
     }
     .vs-box {
-      background: var(--panel-2);
-      border-radius: 12px;
-      padding: 10px 6px;
+      background: var(--card-2);
+      border-radius: 14px;
+      padding: 12px 8px;
     }
-    .vs-tag { font-weight: 900; font-size: 20px; color: var(--accent); }
-    .rating {
+    .vs-lbl { font-weight: 900; font-size: 20px; color: var(--gold-2); }
+    .badge-r {
       margin-top: 6px;
       display: inline-block;
-      font-size: 11px;
-      font-weight: 700;
-      color: #86efac;
-      background: rgba(34,197,94,0.15);
       padding: 2px 8px;
       border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
     }
   </style>
 </head>
 <body data-theme="wood">
-  <div class="wrap">
-    <div class="card top">
-      <div class="title">♟ Balans Chess <span class="pill" id="badge">Lokal</span></div>
+  <div class="app">
+    <div class="card header">
+      <div class="brand">
+        <span>♟ Balans Chess</span>
+        <span class="chip" id="modeChip">1 telefonda</span>
+      </div>
       <div class="themes">
-        <button class="btn-ghost btn-sm" id="themeWood">Yog‘och</button>
-        <button class="btn-ghost btn-sm" id="themeSlate">Kulrang</button>
-        <button class="btn-ghost btn-sm" id="themeGold">Oltin</button>
+        <button class="btn-ghost btn-sm" data-theme="wood">Yog‘och</button>
+        <button class="btn-ghost btn-sm" data-theme="slate">Kulrang</button>
+        <button class="btn-ghost btn-sm" data-theme="emerald">Yashil</button>
       </div>
     </div>
 
-    <div class="grid-menu">
-      <button class="btn-primary" id="btnOnline">🎲 Onlayn (15s)</button>
+    <div class="menu">
+      <button class="btn-gold" id="btnOnline">🎲 Onlayn (15s)</button>
       <button class="btn-blue" id="btnLocal">📱 1 telefonda</button>
       <button class="btn-ghost" id="btnRules">📖 Qoidalar</button>
       <button class="btn-danger" id="btnReset">🔄 Qayta boshlash</button>
@@ -226,78 +287,81 @@
 
     <div class="card player">
       <div>
-        <div class="pname" id="topName">Raqib</div>
-        <div class="pmeta" id="topMeta">Reyting: —</div>
+        <div class="pname" id="topName">Qoralar (2-o‘yinchi)</div>
+        <div class="psub" id="topSub">Mahalliy rejim</div>
       </div>
       <div class="clock" id="topClock">05:00</div>
     </div>
 
-    <div class="board-box">
+    <div class="board-wrap">
       <div class="board" id="board"></div>
     </div>
 
     <div class="card player">
       <div>
-        <div class="pname" id="botName">Siz</div>
-        <div class="pmeta" id="botMeta">Reyting: 1200</div>
+        <div class="pname" id="botName">Oqlar (1-o‘yinchi)</div>
+        <div class="psub" id="botSub">Mahalliy rejim</div>
       </div>
       <div class="clock" id="botClock">05:00</div>
     </div>
 
-    <div class="card status">
-      <span id="status">Tayyor</span>
-      <span id="sync">Sinxron: —</span>
+    <div class="card footer-bar">
+      <div><span class="dot" id="dot"></span><span id="statusText">Oqlar navbati</span></div>
+      <span id="syncText">Lokal</span>
     </div>
   </div>
 
-  <div class="backdrop" id="vsModal">
+  <div class="modal-bg" id="vsModal">
     <div class="modal">
-      <div style="text-align:center;font-size:12px;color:var(--muted);">RAQIB TOPILDI</div>
-      <div class="vs-row">
+      <div style="text-align:center;font-size:12px;color:var(--muted);font-weight:700;">RAQIB TOPILDI</div>
+      <div class="vs-grid">
         <div class="vs-box">
-          <div class="pname" id="vsMeName">Siz</div>
-          <div class="pmeta" id="vsMeUser">@siz</div>
-          <div class="rating" id="vsMeRating">1200</div>
+          <div class="pname" id="vsMe">Siz</div>
+          <div class="psub" id="vsMeUser">@siz</div>
+          <div class="badge-r" id="vsMeRating">1200</div>
         </div>
-        <div class="vs-tag">VS</div>
+        <div class="vs-lbl">VS</div>
         <div class="vs-box">
-          <div class="pname" id="vsOppName">Raqib</div>
-          <div class="pmeta" id="vsOppUser">@raqib</div>
-          <div class="rating" id="vsOppRating">1200</div>
+          <div class="pname" id="vsOpp">Raqib</div>
+          <div class="psub" id="vsOppUser">@raqib</div>
+          <div class="badge-r" id="vsOppRating">1200</div>
         </div>
       </div>
-      <button class="btn-primary" id="btnCloseVs">O‘yinni boshlash</button>
+      <button class="btn-gold" id="closeVs">O‘yinni boshlash</button>
     </div>
   </div>
 
-  <div class="backdrop" id="rulesModal">
+  <div class="modal-bg" id="rulesModal">
     <div class="modal">
-      <div style="font-weight:800;font-size:16px;">📖 Shaxmat qoidalari</div>
-      <div class="pmeta" style="line-height:1.55;">
-        • Klassik 8×8 yurish, urish, shoh va mot qoidalari.<br />
-        • <b>1 telefonda</b> alohida rejim — bitta ekranda navbatma-navbat o‘ynash.<br />
-        • <b>Onlayn (15s)</b> — server orqali sinxron polling (`1.2s`).
+      <div style="font-weight:800;font-size:16px;">📖 Qoidalar</div>
+      <div class="psub" style="line-height:1.6;">
+        • Klassik 8×8 shaxmat: yurish, urish, shoh va mot.<br />
+        • <b>1 telefonda</b> — ikki kishi bitta ekranda navbatma-navbat o‘ynaydi.<br />
+        • <b>Onlayn (15s)</b> — server orqali ulanish; agar vaqtincha aloqa uzilsa, o‘yin qotib qolmaydi.
       </div>
-      <button class="btn-ghost" id="btnCloseRules">Yopish</button>
+      <button class="btn-ghost" id="closeRules">Yopish</button>
     </div>
   </div>
 
   <script>
-    const API = "https://plain-hall-ef97.tokhirov4ever-ad4.workers.dev/api/chess";
+    const API_URL = "https://plain-hall-ef97.tokhirov4ever-ad4.workers.dev/api/chess";
     const tg = window.Telegram && window.Telegram.WebApp;
-    if (tg) { try { tg.ready(); tg.expand(); } catch (_) {} }
+    if (tg) {
+      try { tg.ready(); tg.expand(); } catch (_) {}
+    }
 
-    const u = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || {};
-    const myId = String(u.id || localStorage.getItem("bc_id") || ("u_" + Math.random().toString(36).slice(2, 9)));
-    localStorage.setItem("bc_id", myId);
-    const myName = u.first_name || u.username || "O‘yinchi";
-    const myUser = u.username ? "@" + u.username : "online";
+    const tgUser = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || {};
+    const playerId = String(tgUser.id || localStorage.getItem("bc_pid") || ("p_" + Math.random().toString(36).slice(2, 9)));
+    localStorage.setItem("bc_pid", playerId);
+    const myName = tgUser.first_name || tgUser.username || "O‘yinchi";
+    const myHandle = tgUser.username ? "@" + tgUser.username : "player";
 
-    const GLYPH = {
-      wK:"♔",wQ:"♕",wR:"♖",wB:"♗",wN:"♘",wP:"♙",
-      bK:"♚",bQ:"♛",bR:"♜",bB:"♝",bN:"♞",bP:"♟"
+    const GLYPHS = {
+      wK: "♔", wQ: "♕", wR: "♖", wB: "♗", wN: "♘", wP: "♙",
+      bK: "♚", bQ: "♛", bR: "♜", bB: "♝", bN: "♞", bP: "♟"
     };
-    const START = [
+
+    const INIT_BOARD = [
       ["bR","bN","bB","bQ","bK","bB","bN","bR"],
       ["bP","bP","bP","bP","bP","bP","bP","bP"],
       [null,null,null,null,null,null,null,null],
@@ -308,9 +372,9 @@
       ["wR","wN","wB","wQ","wK","wB","wN","wR"]
     ];
 
-    const S = {
+    const state = {
       mode: "local",
-      board: START.map(r => r.slice()),
+      board: INIT_BOARD.map(r => r.slice()),
       turn: "w",
       myColor: "w",
       sel: null,
@@ -319,20 +383,145 @@
       rev: 0,
       opp: null,
       myRating: 1200,
-      shownVs: null,
-      timer: null
+      shownMatch: null,
+      pollId: null,
+      clockId: null,
+      wSec: 300,
+      bSec: 300,
+      gameOver: false
     };
 
-    function setTheme(t) { document.body.dataset.theme = t; }
-    function stopPoll() { if (S.timer) { clearInterval(S.timer); S.timer = null; } }
+    const $ = (id) => document.getElementById(id);
 
-    function toFen(b, turn) {
+    function fmtClock(sec) {
+      const s = Math.max(0, sec);
+      return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+    }
+
+    function setDot(type) {
+      const d = $("dot");
+      d.className = "dot" + (type ? " " + type : "");
+    }
+
+    function stopTimers() {
+      if (state.pollId) { clearInterval(state.pollId); state.pollId = null; }
+      if (state.clockId) { clearInterval(state.clockId); state.clockId = null; }
+    }
+
+    function startClocks() {
+      if (state.clockId) clearInterval(state.clockId);
+      state.clockId = setInterval(() => {
+        if (state.gameOver) return;
+        if (state.turn === "w") state.wSec = Math.max(0, state.wSec - 1);
+        else state.bSec = Math.max(0, state.bSec - 1);
+        renderClocks();
+        if (state.wSec === 0 || state.bSec === 0) {
+          state.gameOver = true;
+          $("statusText").textContent = state.wSec === 0 ? "Vaqt tugadi — Qoralar yutdi" : "Vaqt tugadi — Oqlar yutdi";
+        }
+      }, 1000);
+    }
+
+    function renderClocks() {
+      const flip = state.mode === "online" && state.myColor === "b";
+      $("topClock").textContent = fmtClock(flip ? state.wSec : state.bSec);
+      $("botClock").textContent = fmtClock(flip ? state.bSec : state.wSec);
+      const topTurn = flip ? state.turn === "w" : state.turn === "b";
+      $("topClock").classList.toggle("turn", topTurn && !state.gameOver);
+      $("botClock").classList.toggle("turn", !topTurn && !state.gameOver);
+    }
+
+    function inBounds(r, c) { return r >= 0 && r < 8 && c >= 0 && c < 8; }
+
+    function rawMoves(board, r, c) {
+      const p = board[r][c];
+      if (!p) return [];
+      const col = p[0], kind = p[1], out = [];
+      const push = (nr, nc) => {
+        if (!inBounds(nr, nc)) return false;
+        const t = board[nr][nc];
+        if (!t) { out.push([nr, nc]); return true; }
+        if (t[0] !== col) out.push([nr, nc]);
+        return false;
+      };
+      if (kind === "P") {
+        const dir = col === "w" ? -1 : 1;
+        const start = col === "w" ? 6 : 1;
+        if (inBounds(r + dir, c) && !board[r + dir][c]) {
+          out.push([r + dir, c]);
+          if (r === start && !board[r + 2 * dir][c]) out.push([r + 2 * dir, c]);
+        }
+        for (const dc of [-1, 1]) {
+          const nc = c + dc, nr = r + dir;
+          if (inBounds(nr, nc) && board[nr][nc] && board[nr][nc][0] !== col) out.push([nr, nc]);
+        }
+        return out;
+      }
+      if (kind === "N") {
+        for (const [dr, dc] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]) push(r + dr, c + dc);
+        return out;
+      }
+      if (kind === "K") {
+        for (const [dr, dc] of [[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]]) push(r + dr, c + dc);
+        return out;
+      }
+      const dirs = [];
+      if (kind === "R" || kind === "Q") dirs.push([-1,0],[1,0],[0,-1],[0,1]);
+      if (kind === "B" || kind === "Q") dirs.push([-1,-1],[-1,1],[1,-1],[1,1]);
+      for (const [dr, dc] of dirs) {
+        let nr = r + dr, nc = c + dc;
+        while (push(nr, nc)) { nr += dr; nc += dc; }
+      }
+      return out;
+    }
+
+    function findKing(board, col) {
+      for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) if (board[r][c] === col + "K") return [r, c];
+      return null;
+    }
+
+    function inCheck(board, col) {
+      const k = findKing(board, col);
+      if (!k) return false;
+      const opp = col === "w" ? "b" : "w";
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          const p = board[r][c];
+          if (p && p[0] === opp) {
+            const ms = rawMoves(board, r, c);
+            if (ms.some(([mr, mc]) => mr === k[0] && mc === k[1])) return true;
+          }
+        }
+      }
+      return false;
+    }
+
+    function legalMoves(board, r, c) {
+      const p = board[r][c];
+      if (!p) return [];
+      const col = p[0];
+      return rawMoves(board, r, c).filter(([nr, nc]) => {
+        const copy = board.map(row => row.slice());
+        copy[nr][nc] = (p[1] === "P" && (nr === 0 || nr === 7)) ? col + "Q" : p;
+        copy[r][c] = null;
+        return !inCheck(copy, col);
+      });
+    }
+
+    function hasAnyMove(board, col) {
+      for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+        if (board[r][c] && board[r][c][0] === col && legalMoves(board, r, c).length) return true;
+      }
+      return false;
+    }
+
+    function toFen(board, turn) {
       const map = { wK:"K",wQ:"Q",wR:"R",wB:"B",wN:"N",wP:"P",bK:"k",bQ:"q",bR:"r",bB:"b",bN:"n",bP:"p" };
-      return b.map(row => {
+      return board.map(row => {
         let e = 0, out = "";
-        for (const c of row) {
-          if (!c) e++;
-          else { if (e) { out += e; e = 0; } out += map[c]; }
+        for (const cell of row) {
+          if (!cell) e++;
+          else { if (e) { out += e; e = 0; } out += map[cell]; }
         }
         if (e) out += e;
         return out;
@@ -345,9 +534,9 @@
       const rows = fen.split(" ")[0].split("/");
       if (rows.length !== 8) return null;
       const b = [];
-      for (const r of rows) {
+      for (const row of rows) {
         const line = [];
-        for (const ch of r) {
+        for (const ch of row) {
           if (/[1-8]/.test(ch)) for (let i = 0; i < +ch; i++) line.push(null);
           else line.push(rev[ch] || null);
         }
@@ -358,210 +547,258 @@
     }
 
     function startLocal() {
-      stopPoll();
-      S.mode = "local";
-      S.myColor = "w";
-      S.board = START.map(r => r.slice());
-      S.turn = "w";
-      S.sel = null;
-      S.last = null;
-      S.matchId = null;
-      S.opp = null;
-      document.getElementById("badge").textContent = "1 telefonda";
-      document.getElementById("topName").textContent = "Qoralar (2-o‘yinchi)";
-      document.getElementById("topMeta").textContent = "Mahalliy rejim";
-      document.getElementById("botName").textContent = "Oqlar (1-o‘yinchi)";
-      document.getElementById("botMeta").textContent = "Mahalliy rejim";
-      document.getElementById("sync").textContent = "Sinxron: Lokal";
+      stopTimers();
+      state.mode = "local";
+      state.myColor = "w";
+      state.board = INIT_BOARD.map(r => r.slice());
+      state.turn = "w";
+      state.sel = null;
+      state.last = null;
+      state.matchId = null;
+      state.rev = 0;
+      state.opp = null;
+      state.wSec = 300;
+      state.bSec = 300;
+      state.gameOver = false;
+      $("modeChip").textContent = "1 telefonda";
+      $("topName").textContent = "Qoralar (2-o‘yinchi)";
+      $("topSub").textContent = "Mahalliy rejim";
+      $("botName").textContent = "Oqlar (1-o‘yinchi)";
+      $("botSub").textContent = "Mahalliy rejim";
+      $("syncText").textContent = "Lokal";
+      setDot("");
+      startClocks();
       render();
     }
 
-    async function postApi(body) {
-      const r = await fetch(`${API}?t=${Date.now()}`, {
+    async function apiPost(payload) {
+      const res = await fetch(`${API_URL}?t=${Date.now()}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         cache: "no-store",
-        body: JSON.stringify(body)
+        body: JSON.stringify(payload)
       });
-      return r.json();
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return res.json();
     }
 
     async function startOnline() {
-      stopPoll();
-      S.mode = "online";
-      S.sel = null;
-      S.last = null;
-      document.getElementById("badge").textContent = "Onlayn";
-      document.getElementById("status").textContent = "Raqib qidirilmoqda...";
-      document.getElementById("sync").textContent = "Sinxron: Kutish";
+      stopTimers();
+      state.mode = "online";
+      state.board = INIT_BOARD.map(r => r.slice());
+      state.turn = "w";
+      state.sel = null;
+      state.last = null;
+      state.rev = 0;
+      state.wSec = 300;
+      state.bSec = 300;
+      state.gameOver = false;
+      $("modeChip").textContent = "Onlayn (15s)";
+      $("statusText").textContent = "Raqib qidirilmoqda...";
+      $("syncText").textContent = "Ulanmoqda";
+      setDot("warn");
+      render();
+
       try {
-        const d = await postApi({ action: "find_match", playerId: myId, name: myName, username: myUser, timeControl: 15 });
-        if (d && d.rating) S.myRating = d.rating;
-        if (d && d.matchId) applyMatch(d);
-        S.timer = setInterval(poll, 1200);
+        const data = await apiPost({
+          action: "find_match",
+          playerId,
+          name: myName,
+          username: myHandle,
+          timeControl: 15
+        });
+        if (data && data.rating) state.myRating = data.rating;
+        if (data && data.matchId) applyRemote(data);
+        startClocks();
+        state.pollId = setInterval(pollRemote, 1200);
       } catch (_) {
-        document.getElementById("status").textContent = "API aloqa xatosi";
+        setDot("err");
+        $("syncText").textContent = "Server vaqtincha javob bermadi";
+        $("statusText").textContent = "Lokal zaxira faol — yurish mumkin";
+        startClocks();
       }
     }
 
-    async function poll() {
-      if (S.mode !== "online" || !S.matchId) return;
+    async function pollRemote() {
+      if (state.mode !== "online" || !state.matchId) return;
       try {
-        const r = await fetch(`${API}?matchId=${encodeURIComponent(S.matchId)}&playerId=${encodeURIComponent(myId)}&t=${Date.now()}`, { cache: "no-store" });
-        const d = await r.json();
-        if (d && (d.matchId || d.state)) applyMatch(d.state ? Object.assign({}, d, d.state) : d);
+        const res = await fetch(
+          `${API_URL}?matchId=${encodeURIComponent(state.matchId)}&playerId=${encodeURIComponent(playerId)}&t=${Date.now()}`,
+          { cache: "no-store" }
+        );
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        const payload = data && data.state ? Object.assign({}, data, data.state) : data;
+        if (payload && payload.matchId) applyRemote(payload);
       } catch (_) {
-        document.getElementById("sync").textContent = "Sinxron: Uzilish";
+        setDot("warn");
+        $("syncText").textContent = "Sinxron kutilmoqda";
       }
     }
 
-    function applyMatch(d) {
-      S.matchId = d.matchId || S.matchId;
-      if (d.color) S.myColor = d.color;
-      if (d.whiteId === myId) S.myColor = "w";
-      if (d.blackId === myId) S.myColor = "b";
+    function applyRemote(d) {
+      state.matchId = d.matchId || state.matchId;
+      if (d.color) state.myColor = d.color;
+      if (d.whiteId === playerId) state.myColor = "w";
+      if (d.blackId === playerId) state.myColor = "b";
 
-      const opp = d.opponent || (S.myColor === "w" ? d.black : d.white) || null;
+      const opp = d.opponent || (state.myColor === "w" ? d.black : d.white) || null;
       if (opp) {
-        S.opp = opp;
-        if (S.matchId && S.shownVs !== S.matchId) {
-          S.shownVs = S.matchId;
-          showVs(opp, d.rating || S.myRating);
+        state.opp = opp;
+        if (state.matchId && state.shownMatch !== state.matchId) {
+          state.shownMatch = state.matchId;
+          openVs(opp, d.rating || state.myRating);
         }
       }
 
       const b = Array.isArray(d.board) ? d.board : fromFen(d.fen);
       const rev = Number(d.revision ?? d.moveCount ?? 0);
-      if (b && (rev >= S.rev || !S.last)) {
-        S.board = b.map(r => r.slice());
-        S.rev = rev;
+      if (b && rev >= state.rev) {
+        state.board = b.map(r => r.slice());
+        state.rev = rev;
       }
-      if (d.turn) S.turn = d.turn;
-      if (d.lastMove) S.last = d.lastMove;
+      if (d.turn) state.turn = d.turn;
+      if (d.lastMove) state.last = d.lastMove;
 
-      document.getElementById("botName").textContent = `${myName} (${S.myColor === "w" ? "Oq" : "Qora"})`;
-      document.getElementById("botMeta").textContent = `${myUser} • Reyting: ${S.myRating}`;
-      if (S.opp) {
-        const on = S.opp.name || S.opp.first_name || "Raqib";
-        const ou = S.opp.username ? (S.opp.username.startsWith("@") ? S.opp.username : "@" + S.opp.username) : "";
-        document.getElementById("topName").textContent = `${on} (${S.myColor === "w" ? "Qora" : "Oq"})`;
-        document.getElementById("topMeta").textContent = `${ou} • Reyting: ${S.opp.rating ?? 1200}`;
+      $("botName").textContent = `${myName} (${state.myColor === "w" ? "Oq" : "Qora"})`;
+      $("botSub").textContent = `${myHandle} • ${state.myRating}`;
+      if (state.opp) {
+        const on = state.opp.name || state.opp.first_name || "Raqib";
+        const ou = state.opp.username ? (state.opp.username.startsWith("@") ? state.opp.username : "@" + state.opp.username) : "online";
+        $("topName").textContent = `${on} (${state.myColor === "w" ? "Qora" : "Oq"})`;
+        $("topSub").textContent = `${ou} • ${state.opp.rating ?? 1200}`;
       }
-      document.getElementById("sync").textContent = `Sinxron: #${S.rev}`;
+      setDot("");
+      $("syncText").textContent = `Sinxron #${state.rev}`;
       render();
     }
 
-    function showVs(opp, myR) {
+    function openVs(opp, myR) {
       const on = opp.name || opp.first_name || "Raqib";
       const ou = opp.username ? (opp.username.startsWith("@") ? opp.username : "@" + opp.username) : "online";
-      document.getElementById("vsMeName").textContent = myName;
-      document.getElementById("vsMeUser").textContent = myUser;
-      document.getElementById("vsMeRating").textContent = `Reyting: ${myR}`;
-      document.getElementById("vsOppName").textContent = on;
-      document.getElementById("vsOppUser").textContent = ou;
-      document.getElementById("vsOppRating").textContent = `Reyting: ${opp.rating ?? 1200}`;
-      document.getElementById("vsModal").classList.add("open");
+      $("vsMe").textContent = myName;
+      $("vsMeUser").textContent = myHandle;
+      $("vsMeRating").textContent = String(myR);
+      $("vsOpp").textContent = on;
+      $("vsOppUser").textContent = ou;
+      $("vsOppRating").textContent = String(opp.rating ?? 1200);
+      $("vsModal").classList.add("open");
     }
 
-    function legal(r1, c1, r2, c2) {
-      const p = S.board[r1][c1];
-      if (!p) return false;
-      const t = S.board[r2][c2];
-      if (t && t[0] === p[0]) return false;
-      const dr = r2 - r1, dc = c2 - c1, k = p[1];
-      if (k === "P") {
-        const dir = p[0] === "w" ? -1 : 1, sr = p[0] === "w" ? 6 : 1;
-        if (dc === 0 && !t && dr === dir) return true;
-        if (dc === 0 && !t && r1 === sr && dr === 2 * dir && !S.board[r1 + dir][c1]) return true;
-        if (Math.abs(dc) === 1 && dr === dir && t) return true;
-        return false;
-      }
-      if (k === "N") return (Math.abs(dr) === 2 && Math.abs(dc) === 1) || (Math.abs(dr) === 1 && Math.abs(dc) === 2);
-      if (k === "K") return Math.abs(dr) <= 1 && Math.abs(dc) <= 1;
-      if (k === "R" || k === "B" || k === "Q") {
-        if (k === "R" && dr !== 0 && dc !== 0) return false;
-        if (k === "B" && Math.abs(dr) !== Math.abs(dc)) return false;
-        if (k === "Q" && dr !== 0 && dc !== 0 && Math.abs(dr) !== Math.abs(dc)) return false;
-        const sr = Math.sign(dr), sc = Math.sign(dc);
-        let cr = r1 + sr, cc = c1 + sc;
-        while (cr !== r2 || cc !== c2) { if (S.board[cr][cc]) return false; cr += sr; cc += sc; }
-        return true;
-      }
-      return false;
-    }
+    async function onSquareClick(r, c) {
+      if (state.gameOver) return;
+      if (state.mode === "online" && state.matchId && state.turn !== state.myColor) return;
 
-    async function clickSq(r, c) {
-      if (S.mode === "online" && S.turn !== S.myColor) return;
-      const p = S.board[r][c];
-      if (S.sel) {
-        const [sr, sc] = S.sel;
-        if (sr === r && sc === c) { S.sel = null; render(); return; }
-        if (legal(sr, sc, r, c)) {
-          const piece = S.board[sr][sc];
-          S.board[r][c] = (piece[1] === "P" && (r === 0 || r === 7)) ? piece[0] + "Q" : piece;
-          S.board[sr][sc] = null;
-          S.last = { from: [sr, sc], to: [r, c] };
-          S.turn = S.turn === "w" ? "b" : "w";
-          S.rev += 1;
-          S.sel = null;
+      const piece = state.board[r][c];
+      if (state.sel) {
+        const [sr, sc] = state.sel;
+        if (sr === r && sc === c) { state.sel = null; render(); return; }
+        const moves = legalMoves(state.board, sr, sc);
+        if (moves.some(([mr, mc]) => mr === r && mc === c)) {
+          const moving = state.board[sr][sc];
+          const promoted = (moving[1] === "P" && (r === 0 || r === 7)) ? moving[0] + "Q" : moving;
+          state.board[r][c] = promoted;
+          state.board[sr][sc] = null;
+          state.last = { from: [sr, sc], to: [r, c] };
+          state.turn = state.turn === "w" ? "b" : "w";
+          state.rev += 1;
+          state.sel = null;
+
+          const hasMove = hasAnyMove(state.board, state.turn);
+          const chk = inCheck(state.board, state.turn);
+          if (!hasMove) {
+            state.gameOver = true;
+            $("statusText").textContent = chk
+              ? (state.turn === "w" ? "Mot! Qoralar yutdi" : "Mot! Oqlar yutdi")
+              : "Pat! Durang";
+          }
+
           render();
-          if (S.mode === "online" && S.matchId) {
+
+          if (state.mode === "online" && state.matchId) {
             try {
-              const resp = await postApi({
-                action: "move", matchId: S.matchId, playerId: myId,
-                from: [sr, sc], to: [r, c], fen: toFen(S.board, S.turn),
-                board: S.board, turn: S.turn, revision: S.rev
+              const resp = await apiPost({
+                action: "move",
+                matchId: state.matchId,
+                playerId,
+                from: [sr, sc],
+                to: [r, c],
+                fen: toFen(state.board, state.turn),
+                board: state.board,
+                turn: state.turn,
+                revision: state.rev
               });
-              if (resp && resp.revision) S.rev = resp.revision;
+              if (resp && resp.revision) state.rev = resp.revision;
+              setDot("");
+              $("syncText").textContent = `Sinxron #${state.rev}`;
             } catch (_) {
-              document.getElementById("sync").textContent = "Sinxron: Xato";
+              setDot("warn");
+              $("syncText").textContent = "Yuborish kutilmoqda";
             }
           }
           return;
         }
       }
-      const allow = S.mode === "online" ? S.myColor : S.turn;
-      S.sel = (p && p[0] === allow) ? [r, c] : null;
+
+      const allowedColor = (state.mode === "online" && state.matchId) ? state.myColor : state.turn;
+      state.sel = (piece && piece[0] === allowedColor) ? [r, c] : null;
       render();
     }
 
     function render() {
-      const el = document.getElementById("board");
-      el.innerHTML = "";
-      const flip = S.mode === "online" && S.myColor === "b";
+      const boardEl = $("board");
+      boardEl.innerHTML = "";
+      const flip = state.mode === "online" && state.myColor === "b";
+      const legalSet = new Set(
+        state.sel ? legalMoves(state.board, state.sel[0], state.sel[1]).map(([r, c]) => r + "," + c) : []
+      );
+      const wKing = inCheck(state.board, "w") ? findKing(state.board, "w") : null;
+      const bKing = inCheck(state.board, "b") ? findKing(state.board, "b") : null;
+
       for (let i = 0; i < 64; i++) {
         const vr = Math.floor(i / 8), vc = i % 8;
-        const r = flip ? 7 - vr : vr, c = flip ? 7 - vc : vc;
+        const r = flip ? 7 - vr : vr;
+        const c = flip ? 7 - vc : vc;
         const sq = document.createElement("div");
         sq.className = `sq ${(r + c) % 2 === 0 ? "light" : "dark"}`;
-        if (S.sel && S.sel[0] === r && S.sel[1] === c) sq.classList.add("sel");
-        if (S.last && ((S.last.from[0] === r && S.last.from[1] === c) || (S.last.to[0] === r && S.last.to[1] === c))) sq.classList.add("last");
-        if (S.sel && legal(S.sel[0], S.sel[1], r, c)) {
-          sq.classList.add("legal");
-          if (S.board[r][c]) sq.classList.add("cap");
+
+        if (state.sel && state.sel[0] === r && state.sel[1] === c) sq.classList.add("sel");
+        if (state.last && ((state.last.from[0] === r && state.last.from[1] === c) || (state.last.to[0] === r && state.last.to[1] === c))) {
+          sq.classList.add("last");
         }
-        const piece = S.board[r][c];
-        if (piece) sq.textContent = GLYPH[piece] || "";
-        sq.addEventListener("click", () => clickSq(r, c));
-        el.appendChild(sq);
+        if ((wKing && wKing[0] === r && wKing[1] === c) || (bKing && bKing[0] === r && bKing[1] === c)) {
+          sq.classList.add("check");
+        }
+        if (legalSet.has(r + "," + c)) {
+          sq.classList.add("move");
+          if (state.board[r][c]) sq.classList.add("cap");
+        }
+
+        const p = state.board[r][c];
+        if (p) sq.textContent = GLYPHS[p] || "";
+        sq.addEventListener("click", () => onSquareClick(r, c));
+        boardEl.appendChild(sq);
       }
-      document.getElementById("status").textContent =
-        S.mode === "online"
-          ? (S.turn === S.myColor ? "Sizning navbatingiz" : "Raqib yurishini kuting...")
-          : (S.turn === "w" ? "Oqlar navbati" : "Qoralar navbati");
-      document.getElementById("botClock").classList.toggle("active", S.turn === S.myColor);
-      document.getElementById("topClock").classList.toggle("active", S.turn !== S.myColor);
+
+      if (!state.gameOver) {
+        if (state.mode === "online" && state.matchId) {
+          $("statusText").textContent = state.turn === state.myColor ? "Sizning navbatingiz" : "Raqib yurishini kuting...";
+        } else {
+          $("statusText").textContent = (state.turn === "w" ? "Oqlar navbati" : "Qoralar navbati") + (inCheck(state.board, state.turn) ? " (Shoh!)" : "");
+        }
+      }
+      renderClocks();
     }
 
-    document.getElementById("themeWood").onclick = () => setTheme("wood");
-    document.getElementById("themeSlate").onclick = () => setTheme("slate");
-    document.getElementById("themeGold").onclick = () => setTheme("gold");
-    document.getElementById("btnOnline").onclick = startOnline;
-    document.getElementById("btnLocal").onclick = startLocal;
-    document.getElementById("btnRules").onclick = () => document.getElementById("rulesModal").classList.add("open");
-    document.getElementById("btnCloseRules").onclick = () => document.getElementById("rulesModal").classList.remove("open");
-    document.getElementById("btnCloseVs").onclick = () => document.getElementById("vsModal").classList.remove("open");
-    document.getElementById("btnReset").onclick = () => (S.mode === "online" ? startOnline() : startLocal());
+    document.querySelectorAll("[data-theme]").forEach((btn) => {
+      btn.addEventListener("click", () => { document.body.dataset.theme = btn.dataset.theme; });
+    });
+    $("btnLocal").addEventListener("click", startLocal);
+    $("btnOnline").addEventListener("click", startOnline);
+    $("btnRules").addEventListener("click", () => $("rulesModal").classList.add("open"));
+    $("closeRules").addEventListener("click", () => $("rulesModal").classList.remove("open"));
+    $("closeVs").addEventListener("click", () => $("vsModal").classList.remove("open"));
+    $("btnReset").addEventListener("click", () => (state.mode === "online" ? startOnline() : startLocal()));
 
     startLocal();
   </script>
