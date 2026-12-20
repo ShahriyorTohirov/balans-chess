@@ -7,330 +7,297 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: #0f131a;
-      --panel: #171d28;
-      --panel-2: #1f2736;
+      --bg: #0c1017;
+      --panel: #151b26;
+      --panel-2: #1e2636;
       --text: #f3f6fb;
       --muted: #9aa7bd;
-      --accent: #e5a93c;
-      --accent-2: #3b82f6;
+      --accent: #f59e0b;
+      --blue: #2563eb;
       --danger: #ef4444;
-      --ok: #22c55e;
-      --light-sq: #f0d9b5;
-      --dark-sq: #b58863;
-      --ring: rgba(229, 169, 60, 0.55);
+      --light: #f0d9b5;
+      --dark: #b58863;
+      --ring: rgba(245, 158, 11, 0.65);
     }
-
-    body[data-theme="slate"] {
-      --light-sq: #dce3ec;
-      --dark-sq: #64748b;
-    }
-
-    body[data-theme="gold"] {
-      --light-sq: #f7e7b4;
-      --dark-sq: #9a6b26;
-    }
+    body[data-theme="slate"] { --light: #dce3ec; --dark: #64748b; }
+    body[data-theme="gold"]  { --light: #f7e7b4; --dark: #9a6b26; }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body {
+    html, body {
       margin: 0;
+      padding: 0;
       background: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       min-height: 100dvh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
     }
-
-    .app {
+    .wrap {
       width: 100%;
       max-width: 520px;
+      margin: 0 auto;
       padding: 12px;
       display: flex;
       flex-direction: column;
       gap: 10px;
     }
-
-    .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+    .card {
       background: var(--panel);
-      border: 1px solid rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.09);
       border-radius: 14px;
       padding: 10px 12px;
     }
-
-    .brand { font-weight: 700; font-size: 16px; display: flex; align-items: center; gap: 8px; }
-    .badge { font-size: 11px; color: var(--accent); background: rgba(229,169,60,0.14); padding: 3px 8px; border-radius: 999px; }
-
-    .menu-grid {
+    .top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .title { font-weight: 800; font-size: 16px; display: flex; align-items: center; gap: 8px; }
+    .pill {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      background: rgba(245,158,11,0.16);
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+    .themes { display: flex; gap: 6px; }
+    .grid-menu {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
     }
-
     button {
       border: 0;
       border-radius: 12px;
-      padding: 12px;
-      font-weight: 600;
-      font-size: 14px;
+      padding: 11px 12px;
+      font-size: 13px;
+      font-weight: 700;
       color: var(--text);
       background: var(--panel-2);
       cursor: pointer;
-      transition: transform 0.08s ease, opacity 0.15s ease;
     }
     button:active { transform: scale(0.98); }
-    button.primary { background: linear-gradient(135deg, #d97706, #f59e0b); color: #111; }
-    button.secondary { background: #2563eb; color: #fff; }
-    button.ghost { background: var(--panel); border: 1px solid rgba(255,255,255,0.1); }
-    button.danger { background: rgba(239,68,68,0.18); color: #fca5a5; border: 1px solid rgba(239,68,68,0.35); }
+    .btn-primary { background: linear-gradient(135deg, #d97706, #f59e0b); color: #111; }
+    .btn-blue { background: var(--blue); color: #fff; }
+    .btn-ghost { background: var(--panel-2); border: 1px solid rgba(255,255,255,0.1); }
+    .btn-danger { background: rgba(239,68,68,0.18); color: #fca5a5; border: 1px solid rgba(239,68,68,0.35); }
+    .btn-sm { padding: 6px 9px; font-size: 12px; border-radius: 9px; }
 
-    .player-bar {
+    .player {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: var(--panel);
-      border-radius: 12px;
-      padding: 9px 12px;
-      border: 1px solid rgba(255,255,255,0.07);
+      gap: 10px;
     }
-    .player-meta { display: flex; flex-direction: column; gap: 2px; }
-    .player-name { font-weight: 700; font-size: 14px; }
-    .player-sub { font-size: 12px; color: var(--muted); }
+    .pname { font-weight: 700; font-size: 14px; }
+    .pmeta { font-size: 12px; color: var(--muted); }
     .clock {
       font-variant-numeric: tabular-nums;
       font-weight: 800;
-      font-size: 16px;
+      font-size: 15px;
       padding: 6px 10px;
       border-radius: 10px;
-      background: #0d1118;
-      border: 1px solid rgba(255,255,255,0.08);
+      background: #0b0f16;
+      border: 1px solid rgba(255,255,255,0.1);
     }
     .clock.active { border-color: var(--accent); color: var(--accent); }
 
-    .board-frame {
+    .board-box {
       width: 100%;
       aspect-ratio: 1 / 1;
-      background: var(--panel);
-      border-radius: 14px;
       padding: 8px;
-      border: 1px solid rgba(255,255,255,0.1);
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      background: var(--panel);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 16px;
     }
-
-    .chess-board {
+    .board {
       width: 100%;
       height: 100%;
       display: grid;
       grid-template-columns: repeat(8, 1fr);
       grid-template-rows: repeat(8, 1fr);
-      border-radius: 8px;
+      border-radius: 10px;
       overflow: hidden;
     }
-
     .sq {
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: clamp(24px, 7.2vw, 44px);
+      font-size: clamp(24px, 7vw, 42px);
       user-select: none;
-      position: relative;
       cursor: pointer;
+      position: relative;
     }
-    .sq.light { background: var(--light-sq); color: #1a1a1a; }
-    .sq.dark { background: var(--dark-sq); color: #111; }
-    .sq.selected { box-shadow: inset 0 0 0 3px var(--accent-2); }
-    .sq.last-move { box-shadow: inset 0 0 0 3px var(--ring); }
+    .sq.light { background: var(--light); color: #161616; }
+    .sq.dark  { background: var(--dark);  color: #111111; }
+    .sq.sel   { box-shadow: inset 0 0 0 3px #38bdf8; }
+    .sq.last  { box-shadow: inset 0 0 0 3px var(--ring); }
     .sq.legal::after {
       content: "";
       width: 28%;
       height: 28%;
       border-radius: 50%;
-      background: rgba(16, 185, 129, 0.72);
+      background: rgba(16, 185, 129, 0.78);
     }
-    .sq.legal.capture::after {
+    .sq.legal.cap::after {
       width: 86%;
       height: 86%;
       background: transparent;
-      border: 4px solid rgba(239, 68, 68, 0.8);
+      border: 4px solid rgba(239, 68, 68, 0.85);
     }
 
-    .status-row {
+    .status {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      background: var(--panel);
-      border-radius: 12px;
-      padding: 9px 12px;
-      font-size: 13px;
+      font-size: 12px;
       color: var(--muted);
     }
 
-    .themes { display: flex; gap: 6px; }
-    .themes button { padding: 7px 10px; font-size: 12px; }
-
-    .modal-backdrop {
+    .backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.72);
+      background: rgba(0,0,0,0.75);
       display: none;
       align-items: center;
       justify-content: center;
       padding: 16px;
-      z-index: 50;
+      z-index: 99;
     }
-    .modal-backdrop.open { display: flex; }
-
+    .backdrop.open { display: flex; }
     .modal {
       width: 100%;
-      max-width: 420px;
+      max-width: 400px;
       background: var(--panel);
-      border: 1px solid rgba(255,255,255,0.14);
+      border: 1px solid rgba(255,255,255,0.16);
       border-radius: 18px;
       padding: 18px;
       display: flex;
       flex-direction: column;
       gap: 12px;
+      animation: pop .24s ease-out;
     }
-
-    /* VS Match Found Animation */
-    .vs-card {
-      text-align: center;
-      animation: popIn 0.28s ease-out;
-    }
-    @keyframes popIn {
-      from { transform: scale(0.86); opacity: 0; }
-      to { transform: scale(1); opacity: 1; }
-    }
-    .vs-grid {
+    @keyframes pop { from { transform: scale(.88); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .vs-row {
       display: grid;
       grid-template-columns: 1fr auto 1fr;
+      gap: 8px;
       align-items: center;
-      gap: 10px;
-      margin: 8px 0;
+      text-align: center;
     }
     .vs-box {
       background: var(--panel-2);
-      border-radius: 14px;
-      padding: 12px 8px;
-      border: 1px solid rgba(255,255,255,0.09);
+      border-radius: 12px;
+      padding: 10px 6px;
     }
-    .vs-tag { font-size: 20px; font-weight: 900; color: var(--accent); }
-    .rating-pill {
-      display: inline-block;
+    .vs-tag { font-weight: 900; font-size: 20px; color: var(--accent); }
+    .rating {
       margin-top: 6px;
-      font-size: 12px;
+      display: inline-block;
+      font-size: 11px;
       font-weight: 700;
       color: #86efac;
-      background: rgba(34,197,94,0.14);
-      padding: 3px 8px;
+      background: rgba(34,197,94,0.15);
+      padding: 2px 8px;
       border-radius: 999px;
     }
-    .rules-text { font-size: 13px; line-height: 1.5; color: var(--muted); }
   </style>
 </head>
 <body data-theme="wood">
-  <div class="app">
-    <div class="topbar">
-      <div class="brand">♟ Balans Chess <span class="badge" id="modeBadge">Tayyor</span></div>
+  <div class="wrap">
+    <div class="card top">
+      <div class="title">♟ Balans Chess <span class="pill" id="badge">Lokal</span></div>
       <div class="themes">
-        <button class="ghost" onclick="setTheme('wood')">Yog‘och</button>
-        <button class="ghost" onclick="setTheme('slate')">Kulrang</button>
-        <button class="ghost" onclick="setTheme('gold')">Oltin</button>
+        <button class="btn-ghost btn-sm" id="themeWood">Yog‘och</button>
+        <button class="btn-ghost btn-sm" id="themeSlate">Kulrang</button>
+        <button class="btn-ghost btn-sm" id="themeGold">Oltin</button>
       </div>
     </div>
 
-    <div class="menu-grid">
-      <button class="primary" onclick="startOnlineMatch()">🎲 Onlayn (15s)</button>
-      <button class="secondary" onclick="startPassAndPlay()">📱 1 telefonda</button>
-      <button class="ghost" onclick="openRules()">📖 Qoidalar</button>
-      <button class="danger" onclick="resetGame()">🔄 Qayta boshlash</button>
+    <div class="grid-menu">
+      <button class="btn-primary" id="btnOnline">🎲 Onlayn (15s)</button>
+      <button class="btn-blue" id="btnLocal">📱 1 telefonda</button>
+      <button class="btn-ghost" id="btnRules">📖 Qoidalar</button>
+      <button class="btn-danger" id="btnReset">🔄 Qayta boshlash</button>
     </div>
 
-    <div class="player-bar">
-      <div class="player-meta">
-        <div class="player-name" id="topName">Raqib</div>
-        <div class="player-sub" id="topMeta">Reyting: —</div>
+    <div class="card player">
+      <div>
+        <div class="pname" id="topName">Raqib</div>
+        <div class="pmeta" id="topMeta">Reyting: —</div>
       </div>
       <div class="clock" id="topClock">05:00</div>
     </div>
 
-    <div class="board-frame">
-      <div class="chess-board" id="board"></div>
+    <div class="board-box">
+      <div class="board" id="board"></div>
     </div>
 
-    <div class="player-bar">
-      <div class="player-meta">
-        <div class="player-name" id="bottomName">Siz</div>
-        <div class="player-sub" id="bottomMeta">Reyting: 1200</div>
+    <div class="card player">
+      <div>
+        <div class="pname" id="botName">Siz</div>
+        <div class="pmeta" id="botMeta">Reyting: 1200</div>
       </div>
-      <div class="clock" id="bottomClock">05:00</div>
+      <div class="clock" id="botClock">05:00</div>
     </div>
 
-    <div class="status-row">
-      <span id="statusText">Rejimni tanlang</span>
-      <span id="syncText">Sinxron: —</span>
+    <div class="card status">
+      <span id="status">Tayyor</span>
+      <span id="sync">Sinxron: —</span>
     </div>
   </div>
 
-  <!-- VS Match Modal -->
-  <div class="modal-backdrop" id="vsModal">
-    <div class="modal vs-card">
-      <div style="font-size:13px;color:var(--muted);">RAQIB TOPILDI</div>
-      <div class="vs-grid">
+  <div class="backdrop" id="vsModal">
+    <div class="modal">
+      <div style="text-align:center;font-size:12px;color:var(--muted);">RAQIB TOPILDI</div>
+      <div class="vs-row">
         <div class="vs-box">
-          <div class="player-name" id="vsMeName">Siz</div>
-          <div class="player-sub" id="vsMeUser">@siz</div>
-          <div class="rating-pill" id="vsMeRating">1200</div>
+          <div class="pname" id="vsMeName">Siz</div>
+          <div class="pmeta" id="vsMeUser">@siz</div>
+          <div class="rating" id="vsMeRating">1200</div>
         </div>
         <div class="vs-tag">VS</div>
         <div class="vs-box">
-          <div class="player-name" id="vsOppName">Raqib</div>
-          <div class="player-sub" id="vsOppUser">@raqib</div>
-          <div class="rating-pill" id="vsOppRating">1200</div>
+          <div class="pname" id="vsOppName">Raqib</div>
+          <div class="pmeta" id="vsOppUser">@raqib</div>
+          <div class="rating" id="vsOppRating">1200</div>
         </div>
       </div>
-      <button class="primary" onclick="closeVsModal()">O‘yinni boshlash</button>
+      <button class="btn-primary" id="btnCloseVs">O‘yinni boshlash</button>
     </div>
   </div>
 
-  <!-- Rules Modal (faqat qoidalar) -->
-  <div class="modal-backdrop" id="rulesModal">
+  <div class="backdrop" id="rulesModal">
     <div class="modal">
-      <div style="font-weight:700;font-size:16px;">📖 Shaxmat qoidalari</div>
-      <div class="rules-text">
-        • Klassik 8×8 shaxmat qoidalari: yurish, urish, shohga shoh berish va mot.<br />
-        • Onlayn rejimda har yurish serverga yuboriladi va ikkinchi tomon har 1.2 soniyada yangilanib turadi.<br />
-        • <b>1 telefonda</b> rejimi alohida tugmada — do‘stingiz bilan bitta ekranda navbatma-navbat o‘ynash uchun.
+      <div style="font-weight:800;font-size:16px;">📖 Shaxmat qoidalari</div>
+      <div class="pmeta" style="line-height:1.55;">
+        • Klassik 8×8 yurish, urish, shoh va mot qoidalari.<br />
+        • <b>1 telefonda</b> alohida rejim — bitta ekranda navbatma-navbat o‘ynash.<br />
+        • <b>Onlayn (15s)</b> — server orqali sinxron polling (`1.2s`).
       </div>
-      <button class="ghost" onclick="closeRules()">Yopish</button>
+      <button class="btn-ghost" id="btnCloseRules">Yopish</button>
     </div>
   </div>
 
   <script>
-    const API_URL = "https://plain-hall-ef97.tokhirov4ever-ad4.workers.dev/api/chess";
-    const tg = window.Telegram?.WebApp;
-    if (tg) { tg.ready(); tg.expand(); }
+    const API = "https://plain-hall-ef97.tokhirov4ever-ad4.workers.dev/api/chess";
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (tg) { try { tg.ready(); tg.expand(); } catch (_) {} }
 
-    const tgUser = tg?.initDataUnsafe?.user || {};
-    const playerId = String(tgUser.id || localStorage.getItem("bc_pid") || ("u_" + Math.random().toString(36).slice(2, 9)));
-    localStorage.setItem("bc_pid", playerId);
+    const u = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || {};
+    const myId = String(u.id || localStorage.getItem("bc_id") || ("u_" + Math.random().toString(36).slice(2, 9)));
+    localStorage.setItem("bc_id", myId);
+    const myName = u.first_name || u.username || "O‘yinchi";
+    const myUser = u.username ? "@" + u.username : "online";
 
-    const playerName = tgUser.first_name || tgUser.username || "O‘yinchi";
-    const playerUsername = tgUser.username ? "@" + tgUser.username : "player";
-
-    const GLYPHS = {
-      wK: "♔", wQ: "♕", wR: "♖", wB: "♗", wN: "♘", wP: "♙",
-      bK: "♚", bQ: "♛", bR: "♜", bB: "♝", bN: "♞", bP: "♟"
+    const GLYPH = {
+      wK:"♔",wQ:"♕",wR:"♖",wB:"♗",wN:"♘",wP:"♙",
+      bK:"♚",bQ:"♛",bR:"♜",bB:"♝",bN:"♞",bP:"♟"
     };
-
-    const INIT_BOARD = [
+    const START = [
       ["bR","bN","bB","bQ","bK","bB","bN","bR"],
       ["bP","bP","bP","bP","bP","bP","bP","bP"],
       [null,null,null,null,null,null,null,null],
@@ -341,337 +308,262 @@
       ["wR","wN","wB","wQ","wK","wB","wN","wR"]
     ];
 
-    let state = {
-      mode: "local", // "local" | "online"
-      board: cloneBoard(INIT_BOARD),
+    const S = {
+      mode: "local",
+      board: START.map(r => r.slice()),
       turn: "w",
       myColor: "w",
-      selected: null,
-      lastMove: null,
+      sel: null,
+      last: null,
       matchId: null,
-      revision: 0,
-      opponent: null,
+      rev: 0,
+      opp: null,
       myRating: 1200,
-      vsShownForMatch: null,
-      pollTimer: null
+      shownVs: null,
+      timer: null
     };
 
-    function cloneBoard(b) { return b.map(r => [...r]); }
     function setTheme(t) { document.body.dataset.theme = t; }
-    function openRules() { document.getElementById("rulesModal").classList.add("open"); }
-    function closeRules() { document.getElementById("rulesModal").classList.remove("open"); }
-    function closeVsModal() { document.getElementById("vsModal").classList.remove("open"); }
+    function stopPoll() { if (S.timer) { clearInterval(S.timer); S.timer = null; } }
 
-    function boardToFen(b, turn) {
+    function toFen(b, turn) {
+      const map = { wK:"K",wQ:"Q",wR:"R",wB:"B",wN:"N",wP:"P",bK:"k",bQ:"q",bR:"r",bB:"b",bN:"n",bP:"p" };
       return b.map(row => {
-        let empty = 0, out = "";
-        for (const cell of row) {
-          if (!cell) empty++;
-          else {
-            if (empty) { out += empty; empty = 0; }
-            const map = { wK:"K",wQ:"Q",wR:"R",wB:"B",wN:"N",wP:"P",bK:"k",bQ:"q",bR:"r",bB:"b",bN:"n",bP:"p" };
-            out += map[cell];
-          }
+        let e = 0, out = "";
+        for (const c of row) {
+          if (!c) e++;
+          else { if (e) { out += e; e = 0; } out += map[c]; }
         }
-        if (empty) out += empty;
+        if (e) out += e;
         return out;
       }).join("/") + " " + turn;
     }
 
-    function fenToBoard(fen) {
+    function fromFen(fen) {
       if (!fen) return null;
-      const placement = fen.split(" ")[0];
-      const rows = placement.split("/");
-      if (rows.length !== 8) return null;
       const rev = { K:"wK",Q:"wQ",R:"wR",B:"wB",N:"wN",P:"wP",k:"bK",q:"bQ",r:"bR",b:"bB",n:"bN",p:"bP" };
+      const rows = fen.split(" ")[0].split("/");
+      if (rows.length !== 8) return null;
       const b = [];
       for (const r of rows) {
-        const arr = [];
+        const line = [];
         for (const ch of r) {
-          if (/[1-8]/.test(ch)) {
-            for (let i = 0; i < Number(ch); i++) arr.push(null);
-          } else {
-            arr.push(rev[ch] || null);
-          }
+          if (/[1-8]/.test(ch)) for (let i = 0; i < +ch; i++) line.push(null);
+          else line.push(rev[ch] || null);
         }
-        if (arr.length !== 8) return null;
-        b.push(arr);
+        if (line.length !== 8) return null;
+        b.push(line);
       }
       return b;
     }
 
-    function startPassAndPlay() {
-      stopPolling();
-      state.mode = "local";
-      state.myColor = "w";
-      state.matchId = null;
-      state.opponent = null;
-      state.board = cloneBoard(INIT_BOARD);
-      state.turn = "w";
-      state.selected = null;
-      state.lastMove = null;
-      document.getElementById("modeBadge").textContent = "1 telefonda";
+    function startLocal() {
+      stopPoll();
+      S.mode = "local";
+      S.myColor = "w";
+      S.board = START.map(r => r.slice());
+      S.turn = "w";
+      S.sel = null;
+      S.last = null;
+      S.matchId = null;
+      S.opp = null;
+      document.getElementById("badge").textContent = "1 telefonda";
       document.getElementById("topName").textContent = "Qoralar (2-o‘yinchi)";
       document.getElementById("topMeta").textContent = "Mahalliy rejim";
-      document.getElementById("bottomName").textContent = "Oqlar (1-o‘yinchi)";
-      document.getElementById("bottomMeta").textContent = "Mahalliy rejim";
-      document.getElementById("syncText").textContent = "Sinxron: Lokal";
+      document.getElementById("botName").textContent = "Oqlar (1-o‘yinchi)";
+      document.getElementById("botMeta").textContent = "Mahalliy rejim";
+      document.getElementById("sync").textContent = "Sinxron: Lokal";
       render();
     }
 
-    function resetGame() {
-      if (state.mode === "online" && state.matchId) {
-        startOnlineMatch();
-      } else {
-        startPassAndPlay();
-      }
-    }
-
-    async function apiPost(payload) {
-      const res = await fetch(`${API_URL}?t=${Date.now()}`, {
+    async function postApi(body) {
+      const r = await fetch(`${API}?t=${Date.now()}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         cache: "no-store",
-        body: JSON.stringify(payload)
+        body: JSON.stringify(body)
       });
-      return res.json();
+      return r.json();
     }
 
-    async function startOnlineMatch() {
-      stopPolling();
-      state.mode = "online";
-      state.selected = null;
-      state.lastMove = null;
-      document.getElementById("modeBadge").textContent = "Onlayn";
-      document.getElementById("statusText").textContent = "Raqib qidirilmoqda...";
-      document.getElementById("syncText").textContent = "Sinxron: Kutish";
-
+    async function startOnline() {
+      stopPoll();
+      S.mode = "online";
+      S.sel = null;
+      S.last = null;
+      document.getElementById("badge").textContent = "Onlayn";
+      document.getElementById("status").textContent = "Raqib qidirilmoqda...";
+      document.getElementById("sync").textContent = "Sinxron: Kutish";
       try {
-        const data = await apiPost({
-          action: "find_match",
-          playerId,
-          name: playerName,
-          username: playerUsername,
-          timeControl: 15
-        });
-
-        if (data.rating) state.myRating = data.rating;
-        if (data.matchId) {
-          applyServerMatch(data);
-        }
-        state.pollTimer = setInterval(pollMatchState, 1200);
-      } catch (e) {
-        document.getElementById("statusText").textContent = "Server bilan aloqa xatosi";
-      }
-    }
-
-    function stopPolling() {
-      if (state.pollTimer) {
-        clearInterval(state.pollTimer);
-        state.pollTimer = null;
-      }
-    }
-
-    async function pollMatchState() {
-      if (state.mode !== "online" || !state.matchId) return;
-      try {
-        const res = await fetch(`${API_URL}?matchId=${encodeURIComponent(state.matchId)}&playerId=${encodeURIComponent(playerId)}&t=${Date.now()}`, {
-          cache: "no-store"
-        });
-        const data = await res.json();
-        if (data && (data.matchId || data.state)) {
-          applyServerMatch(data.state ? { ...data, ...data.state } : data);
-        }
+        const d = await postApi({ action: "find_match", playerId: myId, name: myName, username: myUser, timeControl: 15 });
+        if (d && d.rating) S.myRating = d.rating;
+        if (d && d.matchId) applyMatch(d);
+        S.timer = setInterval(poll, 1200);
       } catch (_) {
-        document.getElementById("syncText").textContent = "Sinxron: Uzilish";
+        document.getElementById("status").textContent = "API aloqa xatosi";
       }
     }
 
-    function applyServerMatch(data) {
-      state.matchId = data.matchId || state.matchId;
-      if (data.color) state.myColor = data.color;
-      if (data.whiteId && data.whiteId === playerId) state.myColor = "w";
-      if (data.blackId && data.blackId === playerId) state.myColor = "b";
+    async function poll() {
+      if (S.mode !== "online" || !S.matchId) return;
+      try {
+        const r = await fetch(`${API}?matchId=${encodeURIComponent(S.matchId)}&playerId=${encodeURIComponent(myId)}&t=${Date.now()}`, { cache: "no-store" });
+        const d = await r.json();
+        if (d && (d.matchId || d.state)) applyMatch(d.state ? Object.assign({}, d, d.state) : d);
+      } catch (_) {
+        document.getElementById("sync").textContent = "Sinxron: Uzilish";
+      }
+    }
 
-      const opp = data.opponent || (state.myColor === "w" ? data.black : data.white) || null;
+    function applyMatch(d) {
+      S.matchId = d.matchId || S.matchId;
+      if (d.color) S.myColor = d.color;
+      if (d.whiteId === myId) S.myColor = "w";
+      if (d.blackId === myId) S.myColor = "b";
+
+      const opp = d.opponent || (S.myColor === "w" ? d.black : d.white) || null;
       if (opp) {
-        state.opponent = opp;
-        if (state.matchId && state.vsShownForMatch !== state.matchId) {
-          state.vsShownForMatch = state.matchId;
-          showVsAnimation(opp, data.rating || state.myRating);
+        S.opp = opp;
+        if (S.matchId && S.shownVs !== S.matchId) {
+          S.shownVs = S.matchId;
+          showVs(opp, d.rating || S.myRating);
         }
       }
 
-      const incomingBoard = Array.isArray(data.board) ? data.board : fenToBoard(data.fen);
-      const rev = Number(data.revision ?? data.moveCount ?? 0);
-
-      if (incomingBoard && (rev >= state.revision || !state.lastMove)) {
-        state.board = cloneBoard(incomingBoard);
-        state.revision = rev;
+      const b = Array.isArray(d.board) ? d.board : fromFen(d.fen);
+      const rev = Number(d.revision ?? d.moveCount ?? 0);
+      if (b && (rev >= S.rev || !S.last)) {
+        S.board = b.map(r => r.slice());
+        S.rev = rev;
       }
-      if (data.turn) state.turn = data.turn;
-      if (data.lastMove) state.lastMove = data.lastMove;
+      if (d.turn) S.turn = d.turn;
+      if (d.lastMove) S.last = d.lastMove;
 
-      updatePlayersUI();
-      document.getElementById("syncText").textContent = `Sinxron: #${state.revision}`;
+      document.getElementById("botName").textContent = `${myName} (${S.myColor === "w" ? "Oq" : "Qora"})`;
+      document.getElementById("botMeta").textContent = `${myUser} • Reyting: ${S.myRating}`;
+      if (S.opp) {
+        const on = S.opp.name || S.opp.first_name || "Raqib";
+        const ou = S.opp.username ? (S.opp.username.startsWith("@") ? S.opp.username : "@" + S.opp.username) : "";
+        document.getElementById("topName").textContent = `${on} (${S.myColor === "w" ? "Qora" : "Oq"})`;
+        document.getElementById("topMeta").textContent = `${ou} • Reyting: ${S.opp.rating ?? 1200}`;
+      }
+      document.getElementById("sync").textContent = `Sinxron: #${S.rev}`;
       render();
     }
 
-    function showVsAnimation(opp, myRating) {
-      const oppName = opp.name || opp.first_name || "Raqib";
-      const oppUser = opp.username ? (opp.username.startsWith("@") ? opp.username : "@" + opp.username) : "online";
-      const oppRating = opp.rating ?? 1200;
-
-      document.getElementById("vsMeName").textContent = playerName;
-      document.getElementById("vsMeUser").textContent = playerUsername;
-      document.getElementById("vsMeRating").textContent = `Reyting: ${myRating}`;
-
-      document.getElementById("vsOppName").textContent = oppName;
-      document.getElementById("vsOppUser").textContent = oppUser;
-      document.getElementById("vsOppRating").textContent = `Reyting: ${oppRating}`;
-
+    function showVs(opp, myR) {
+      const on = opp.name || opp.first_name || "Raqib";
+      const ou = opp.username ? (opp.username.startsWith("@") ? opp.username : "@" + opp.username) : "online";
+      document.getElementById("vsMeName").textContent = myName;
+      document.getElementById("vsMeUser").textContent = myUser;
+      document.getElementById("vsMeRating").textContent = `Reyting: ${myR}`;
+      document.getElementById("vsOppName").textContent = on;
+      document.getElementById("vsOppUser").textContent = ou;
+      document.getElementById("vsOppRating").textContent = `Reyting: ${opp.rating ?? 1200}`;
       document.getElementById("vsModal").classList.add("open");
     }
 
-    function updatePlayersUI() {
-      document.getElementById("bottomName").textContent = `${playerName} (${state.myColor === "w" ? "Oq" : "Qora"})`;
-      document.getElementById("bottomMeta").textContent = `${playerUsername} • Reyting: ${state.myRating}`;
-
-      if (state.opponent) {
-        const opp = state.opponent;
-        const oppName = opp.name || opp.first_name || "Raqib";
-        const oppUser = opp.username ? (opp.username.startsWith("@") ? opp.username : "@" + opp.username) : "";
-        document.getElementById("topName").textContent = `${oppName} (${state.myColor === "w" ? "Qora" : "Oq"})`;
-        document.getElementById("topMeta").textContent = `${oppUser} • Reyting: ${opp.rating ?? 1200}`;
-      }
-    }
-
-    function isPseudoLegal(r1, c1, r2, c2) {
-      const piece = state.board[r1][c1];
-      if (!piece) return false;
-      const color = piece[0];
-      const target = state.board[r2][c2];
-      if (target && target[0] === color) return false;
-      const dr = r2 - r1, dc = c2 - c1;
-      const type = piece[1];
-
-      if (type === "P") {
-        const dir = color === "w" ? -1 : 1;
-        const startRow = color === "w" ? 6 : 1;
-        if (dc === 0 && !target && dr === dir) return true;
-        if (dc === 0 && !target && r1 === startRow && dr === 2 * dir && !state.board[r1 + dir][c1]) return true;
-        if (Math.abs(dc) === 1 && dr === dir && target) return true;
+    function legal(r1, c1, r2, c2) {
+      const p = S.board[r1][c1];
+      if (!p) return false;
+      const t = S.board[r2][c2];
+      if (t && t[0] === p[0]) return false;
+      const dr = r2 - r1, dc = c2 - c1, k = p[1];
+      if (k === "P") {
+        const dir = p[0] === "w" ? -1 : 1, sr = p[0] === "w" ? 6 : 1;
+        if (dc === 0 && !t && dr === dir) return true;
+        if (dc === 0 && !t && r1 === sr && dr === 2 * dir && !S.board[r1 + dir][c1]) return true;
+        if (Math.abs(dc) === 1 && dr === dir && t) return true;
         return false;
       }
-      if (type === "N") return (Math.abs(dr) === 2 && Math.abs(dc) === 1) || (Math.abs(dr) === 1 && Math.abs(dc) === 2);
-      if (type === "K") return Math.abs(dr) <= 1 && Math.abs(dc) <= 1;
-      if (type === "R" || type === "B" || type === "Q") {
-        if (type === "R" && dr !== 0 && dc !== 0) return false;
-        if (type === "B" && Math.abs(dr) !== Math.abs(dc)) return false;
-        if (type === "Q" && dr !== 0 && dc !== 0 && Math.abs(dr) !== Math.abs(dc)) return false;
-        const stepR = Math.sign(dr), stepC = Math.sign(dc);
-        let cr = r1 + stepR, cc = c1 + stepC;
-        while (cr !== r2 || cc !== c2) {
-          if (state.board[cr][cc]) return false;
-          cr += stepR; cc += stepC;
-        }
+      if (k === "N") return (Math.abs(dr) === 2 && Math.abs(dc) === 1) || (Math.abs(dr) === 1 && Math.abs(dc) === 2);
+      if (k === "K") return Math.abs(dr) <= 1 && Math.abs(dc) <= 1;
+      if (k === "R" || k === "B" || k === "Q") {
+        if (k === "R" && dr !== 0 && dc !== 0) return false;
+        if (k === "B" && Math.abs(dr) !== Math.abs(dc)) return false;
+        if (k === "Q" && dr !== 0 && dc !== 0 && Math.abs(dr) !== Math.abs(dc)) return false;
+        const sr = Math.sign(dr), sc = Math.sign(dc);
+        let cr = r1 + sr, cc = c1 + sc;
+        while (cr !== r2 || cc !== c2) { if (S.board[cr][cc]) return false; cr += sr; cc += sc; }
         return true;
       }
       return false;
     }
 
-    async function onSquareClick(r, c) {
-      if (state.mode === "online" && state.turn !== state.myColor) return;
-      const piece = state.board[r][c];
-
-      if (state.selected) {
-        const [sr, sc] = state.selected;
-        if (sr === r && sc === c) { state.selected = null; render(); return; }
-        if (isPseudoLegal(sr, sc, r, c)) {
-          const movedPiece = state.board[sr][sc];
-          state.board[r][c] = movedPiece[1] === "P" && (r === 0 || r === 7) ? movedPiece[0] + "Q" : movedPiece;
-          state.board[sr][sc] = null;
-          state.lastMove = { from: [sr, sc], to: [r, c] };
-          state.turn = state.turn === "w" ? "b" : "w";
-          state.revision += 1;
-          state.selected = null;
+    async function clickSq(r, c) {
+      if (S.mode === "online" && S.turn !== S.myColor) return;
+      const p = S.board[r][c];
+      if (S.sel) {
+        const [sr, sc] = S.sel;
+        if (sr === r && sc === c) { S.sel = null; render(); return; }
+        if (legal(sr, sc, r, c)) {
+          const piece = S.board[sr][sc];
+          S.board[r][c] = (piece[1] === "P" && (r === 0 || r === 7)) ? piece[0] + "Q" : piece;
+          S.board[sr][sc] = null;
+          S.last = { from: [sr, sc], to: [r, c] };
+          S.turn = S.turn === "w" ? "b" : "w";
+          S.rev += 1;
+          S.sel = null;
           render();
-
-          if (state.mode === "online" && state.matchId) {
+          if (S.mode === "online" && S.matchId) {
             try {
-              const resp = await apiPost({
-                action: "move",
-                matchId: state.matchId,
-                playerId,
-                from: [sr, sc],
-                to: [r, c],
-                fen: boardToFen(state.board, state.turn),
-                board: state.board,
-                turn: state.turn,
-                revision: state.revision
+              const resp = await postApi({
+                action: "move", matchId: S.matchId, playerId: myId,
+                from: [sr, sc], to: [r, c], fen: toFen(S.board, S.turn),
+                board: S.board, turn: S.turn, revision: S.rev
               });
-              if (resp && resp.revision) state.revision = resp.revision;
+              if (resp && resp.revision) S.rev = resp.revision;
             } catch (_) {
-              document.getElementById("syncText").textContent = "Sinxron: Xato";
+              document.getElementById("sync").textContent = "Sinxron: Xato";
             }
           }
           return;
         }
       }
-
-      const allowedColor = state.mode === "online" ? state.myColor : state.turn;
-      if (piece && piece[0] === allowedColor) {
-        state.selected = [r, c];
-      } else {
-        state.selected = null;
-      }
+      const allow = S.mode === "online" ? S.myColor : S.turn;
+      S.sel = (p && p[0] === allow) ? [r, c] : null;
       render();
     }
 
     function render() {
-      const boardEl = document.getElementById("board");
-      boardEl.innerHTML = "";
-      const flip = state.mode === "online" && state.myColor === "b";
-
-      for (let vi = 0; vi < 64; vi++) {
-        const vr = Math.floor(vi / 8);
-        const vc = vi % 8;
-        const r = flip ? 7 - vr : vr;
-        const c = flip ? 7 - vc : vc;
-
+      const el = document.getElementById("board");
+      el.innerHTML = "";
+      const flip = S.mode === "online" && S.myColor === "b";
+      for (let i = 0; i < 64; i++) {
+        const vr = Math.floor(i / 8), vc = i % 8;
+        const r = flip ? 7 - vr : vr, c = flip ? 7 - vc : vc;
         const sq = document.createElement("div");
         sq.className = `sq ${(r + c) % 2 === 0 ? "light" : "dark"}`;
-
-        if (state.selected && state.selected[0] === r && state.selected[1] === c) sq.classList.add("selected");
-        if (state.lastMove && (
-          (state.lastMove.from[0] === r && state.lastMove.from[1] === c) ||
-          (state.lastMove.to[0] === r && state.lastMove.to[1] === c)
-        )) sq.classList.add("last-move");
-
-        if (state.selected) {
-          const [sr, sc] = state.selected;
-          if (isPseudoLegal(sr, sc, r, c)) {
-            sq.classList.add("legal");
-            if (state.board[r][c]) sq.classList.add("capture");
-          }
+        if (S.sel && S.sel[0] === r && S.sel[1] === c) sq.classList.add("sel");
+        if (S.last && ((S.last.from[0] === r && S.last.from[1] === c) || (S.last.to[0] === r && S.last.to[1] === c))) sq.classList.add("last");
+        if (S.sel && legal(S.sel[0], S.sel[1], r, c)) {
+          sq.classList.add("legal");
+          if (S.board[r][c]) sq.classList.add("cap");
         }
-
-        const p = state.board[r][c];
-        if (p) sq.textContent = GLYPHS[p] || "";
-        sq.onclick = () => onSquareClick(r, c);
-        boardEl.appendChild(sq);
+        const piece = S.board[r][c];
+        if (piece) sq.textContent = GLYPH[piece] || "";
+        sq.addEventListener("click", () => clickSq(r, c));
+        el.appendChild(sq);
       }
-
-      document.getElementById("statusText").textContent =
-        state.mode === "online"
-          ? (state.turn === state.myColor ? "Sizning navbatingiz (Onlayn)" : "Raqib yurishini kuting...")
-          : (state.turn === "w" ? "Oqlar navbati (1 telefonda)" : "Qoralar navbati (1 telefonda)");
-
-      document.getElementById("bottomClock").classList.toggle("active", state.turn === state.myColor);
-      document.getElementById("topClock").classList.toggle("active", state.turn !== state.myColor);
+      document.getElementById("status").textContent =
+        S.mode === "online"
+          ? (S.turn === S.myColor ? "Sizning navbatingiz" : "Raqib yurishini kuting...")
+          : (S.turn === "w" ? "Oqlar navbati" : "Qoralar navbati");
+      document.getElementById("botClock").classList.toggle("active", S.turn === S.myColor);
+      document.getElementById("topClock").classList.toggle("active", S.turn !== S.myColor);
     }
 
-    startPassAndPlay();
+    document.getElementById("themeWood").onclick = () => setTheme("wood");
+    document.getElementById("themeSlate").onclick = () => setTheme("slate");
+    document.getElementById("themeGold").onclick = () => setTheme("gold");
+    document.getElementById("btnOnline").onclick = startOnline;
+    document.getElementById("btnLocal").onclick = startLocal;
+    document.getElementById("btnRules").onclick = () => document.getElementById("rulesModal").classList.add("open");
+    document.getElementById("btnCloseRules").onclick = () => document.getElementById("rulesModal").classList.remove("open");
+    document.getElementById("btnCloseVs").onclick = () => document.getElementById("vsModal").classList.remove("open");
+    document.getElementById("btnReset").onclick = () => (S.mode === "online" ? startOnline() : startLocal());
+
+    startLocal();
   </script>
 </body>
 </html>
